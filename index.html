@@ -1311,9 +1311,57 @@
           <div class="hero" aria-label="Photo marquee">
             <div class="marquee">
               <div class="marquee-track">
-                <img src="./images/carousel-1.jpg" alt="" />
-                <img src="./images/carousel-2.jpg" alt="" />
-                <img src="./images/carousel-3.jpg" alt="" />
+                <img
+                  src="./images/carousel-1-1024.webp"
+                  srcset="
+                    ./images/carousel-1-480.webp 480w,
+                    ./images/carousel-1-768.webp 768w,
+                    ./images/carousel-1-1024.webp 1024w,
+                    ./images/carousel-1-1440.webp 1440w,
+                    ./images/carousel-1-1920.webp 1920w,
+                    ./images/carousel-1-2560.webp 2560w,
+                    ./images/carousel-1.webp 3648w
+                  "
+                  sizes="(max-width: 767px) 100vw, 50vw"
+                  alt=""
+                  fetchpriority="high"
+                  loading="eager"
+                  decoding="async"
+                />
+                <img
+                  src="./images/carousel-2-1024.webp"
+                  srcset="
+                    ./images/carousel-2-480.webp 480w,
+                    ./images/carousel-2-768.webp 768w,
+                    ./images/carousel-2-1024.webp 1024w,
+                    ./images/carousel-2-1440.webp 1440w,
+                    ./images/carousel-2-1920.webp 1920w,
+                    ./images/carousel-2-2560.webp 2560w,
+                    ./images/carousel-2.webp 5472w
+                  "
+                  sizes="(max-width: 767px) 100vw, 50vw"
+                  alt=""
+                  fetchpriority="low"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <img
+                  src="./images/carousel-3-1024.webp"
+                  srcset="
+                    ./images/carousel-3-480.webp 480w,
+                    ./images/carousel-3-768.webp 768w,
+                    ./images/carousel-3-1024.webp 1024w,
+                    ./images/carousel-3-1440.webp 1440w,
+                    ./images/carousel-3-1920.webp 1920w,
+                    ./images/carousel-3-2560.webp 2560w,
+                    ./images/carousel-3.webp 4672w
+                  "
+                  sizes="(max-width: 767px) 100vw, 50vw"
+                  alt=""
+                  fetchpriority="low"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
             </div>
           </div>
@@ -2017,6 +2065,8 @@
           marqueeOriginals.forEach((img) => {
             const clone = img.cloneNode(true);
             clone.setAttribute("aria-hidden", "true");
+            clone.setAttribute("fetchpriority", "low");
+            clone.setAttribute("loading", "lazy");
             marqueeTrack.appendChild(clone);
           });
           marqueeCloned = true;
@@ -2048,21 +2098,11 @@
 
       function startHomeMarquee() {
         if (!marqueeTrack) return;
-        const ready = marqueeOriginals.map((img) =>
-          img.complete
-            ? Promise.resolve()
-            : new Promise((resolve) => {
-                img.addEventListener("load", resolve, { once: true });
-                img.addEventListener("error", resolve, { once: true });
-              })
-        );
-        Promise.all(ready).then(() => {
-          layoutHomeMarquee();
-          if (!marqueeRaf) {
-            marqueeLastTime = 0;
-            marqueeRaf = requestAnimationFrame(tickMarquee);
-          }
-        });
+        layoutHomeMarquee();
+        if (!marqueeRaf) {
+          marqueeLastTime = 0;
+          marqueeRaf = requestAnimationFrame(tickMarquee);
+        }
       }
 
       function openMenu() {
