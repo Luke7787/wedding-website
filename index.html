@@ -1341,8 +1341,7 @@
                   "
                   sizes="(max-width: 767px) 100vw, 50vw"
                   alt=""
-                  fetchpriority="low"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
                 <img
@@ -2228,6 +2227,26 @@
         return pages.includes(hash) ? hash : "home";
       }
 
+      function prioritizeVisibleImages(page) {
+        let highPriorityAssigned = false;
+        page.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+          const bounds = img.getBoundingClientRect();
+          if (
+            bounds.bottom <= 0 ||
+            bounds.top >= window.innerHeight * 1.5 ||
+            bounds.right <= 0 ||
+            bounds.left >= window.innerWidth
+          ) {
+            return;
+          }
+          img.loading = "eager";
+          if (!highPriorityAssigned) {
+            img.setAttribute("fetchpriority", "high");
+            highPriorityAssigned = true;
+          }
+        });
+      }
+
       function showPage(id) {
         document.body.dataset.activePage = id;
         document.querySelectorAll(".page").forEach((page) => {
@@ -2245,6 +2264,10 @@
             : "Gizelle & Luke | " +
               (pageTitle?.getAttribute("aria-label") || pageTitle?.textContent);
         window.scrollTo(0, 0);
+        const activePage = document.querySelector(
+          `.page[data-page="${id}"]`,
+        );
+        if (activePage) prioritizeVisibleImages(activePage);
         if (id === "home") {
           layoutHomeMarquee();
         }
